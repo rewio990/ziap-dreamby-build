@@ -1,25 +1,8 @@
-name: Build APK and IPA
+name: Build IPA
 on: [push, workflow_dispatch]
 permissions:
   contents: write
 jobs:
-  android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: unzip -o ziap-build-source.zip
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.3.13750724"
-      - run: cd apps/android && ./gradlew assembleDebug
-      - run: cp apps/android/app/build/outputs/apk/debug/app-debug.apk Ziap-0.1.0-debug.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Ziap-APK
-          path: Ziap-0.1.0-debug.apk
   ios:
     runs-on: macos-26
     steps:
@@ -29,10 +12,11 @@ jobs:
       - run: cd apps/ios && xcodegen generate
       - run: |
           cd apps/ios
-          xcodebuild -scheme Ziap -project Ziap.xcodeproj -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          xcodebuild -target Ziap -project Ziap.xcodeproj -sdk iphoneos -configuration Release -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ENABLE_TESTABILITY=NO build
       - run: |
-          APP=$(find apps/ios/build/Build/Products -name "Ziap.app" -maxdepth 3 | head -1)
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -name "Ziap.app" -maxdepth 3 | head -1)
           echo "APP=$APP"
+          test -n "$APP"
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -r Ziap-0.1.0-unsigned.ipa Payload
@@ -40,17 +24,8 @@ jobs:
         with:
           name: Ziap-IPA
           path: Ziap-0.1.0-unsigned.ipa
-  release:
-    needs: [android, ios]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-0.1.0
-          name: Ziap 0.1.0 APK + IPA
-          files: |
-            Ziap-0.1.0-debug.apk
-            Ziap-0.1.0-unsigned.ipa
+          name: Ziap 0.1.0 IPA
+          files: Ziap-0.1.0-unsigned.ipa
