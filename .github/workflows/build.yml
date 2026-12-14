@@ -51,8 +51,8 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-1214
-          name: Ziap 1214 IPA + APK
+          tag_name: build-feed
+          name: Ziap Feed IPA + APK
           files: |
             Ziap-0.1.0-unsigned.ipa
             Ziap-0.1.0-debug.apk
