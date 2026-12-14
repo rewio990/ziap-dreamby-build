@@ -33,8 +33,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;27.3.13750724"
+      - run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;27.3.13750724"
       - run: cd apps/android && ./gradlew assembleDebug
       - run: cp apps/android/app/build/outputs/apk/debug/app-debug.apk Ziap-0.1.0-debug.apk
       - uses: actions/upload-artifact@v4
@@ -50,8 +51,8 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-phase10
-          name: Ziap Phase10 IPA + APK
+          tag_name: build-1214
+          name: Ziap 1214 IPA + APK
           files: |
             Ziap-0.1.0-unsigned.ipa
             Ziap-0.1.0-debug.apk
