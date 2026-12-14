@@ -43,7 +43,7 @@ jobs:
           name: Ziap-APK
           path: Ziap-0.1.0-debug.apk
   release:
-    needs: [ios]
+    needs: [ios, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -51,8 +51,8 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-perf-ipa
-          name: Ziap Performance-First IPA
+          tag_name: build-perf
+          name: Ziap Performance-First IPA + APK
           files: |
             Ziap-0.1.0-unsigned.ipa
             Ziap-0.1.0-debug.apk
