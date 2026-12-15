@@ -12,7 +12,7 @@ jobs:
       - run: cd apps/ios && xcodegen generate
       - run: |
           cd apps/ios
-          xcodebuild -target Ziap -project Ziap.xcodeproj -sdk iphoneos -configuration Release SYMROOT="$RUNNER_TEMP/sym" OBJROOT="$RUNNER_TEMP/obj" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ENABLE_TESTABILITY=NO build
+          xcodebuild -target Ziap -project Ziap.xcodeproj -sdk iphoneos -configuration Release SYMROOT="$RUNNER_TEMP/sym" OBJROOT="$RUNNER_TEMP/obj" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" ENABLE_USER_SCRIPT_SANDBOXING=NO
       - run: |
           APP=$(find "$RUNNER_TEMP/sym" -name "Ziap.app" -maxdepth 3 | head -1)
           echo "APP=$APP"
@@ -35,7 +35,7 @@ jobs:
           java-version: '17'
       - run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;27.3.13750724"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
       - run: cd apps/android && ./gradlew assembleDebug
       - run: cp apps/android/app/build/outputs/apk/debug/app-debug.apk Ziap-0.1.0-debug.apk
       - uses: actions/upload-artifact@v4
@@ -44,15 +44,15 @@ jobs:
           path: Ziap-0.1.0-debug.apk
   release:
     needs: [ios, android]
+    if: always() && (needs.ios.result == 'success' || needs.android.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
+          pattern: Ziap-*
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-wineglass
-          name: Ziap Wine-Liquid-Glass IPA + APK
-          files: |
-            Ziap-0.1.0-unsigned.ipa
-            Ziap-0.1.0-debug.apk
+          tag_name: build-wineperf-1215
+          name: Ziap Wine-Performance IPA + APK
+          files: Ziap-0.1.0-*
