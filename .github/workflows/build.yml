@@ -6,17 +6,9 @@ permissions:
   contents: write
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode 26
-        run: |
-          ls -d /Applications/Xcode*.app
-          XCODE_APP="$(ls -d /Applications/Xcode_26*.app /Applications/Xcode-26*.app /Applications/Xcode_27*.app /Applications/Xcode-27*.app 2>/dev/null | sort -V | tail -1)"
-          echo "selected: $XCODE_APP"
-          test -n "$XCODE_APP"
-          sudo xcode-select -s "$XCODE_APP"
-          xcodebuild -version
       - run: unzip -o ziap-build-source.zip
       - name: Build unsigned
         run: |
