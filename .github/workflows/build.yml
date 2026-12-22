@@ -1,4 +1,4 @@
-name: build-erosion-1223
+name: build-erosion-opt1-1223
 on:
   push:
   workflow_dispatch:
@@ -23,14 +23,14 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist"
           ls "$APP"
           test ! -d "$APP/_CodeSignature"
-          rm -rf Payload Erosion-1.0-patched-unsigned.ipa
+          rm -rf Payload Erosion-1.0-optimized-unsigned.ipa
           mkdir Payload
           cp -R "$APP" Payload/
-          zip -qry Erosion-1.0-patched-unsigned.ipa Payload
-          ls -l Erosion-1.0-patched-unsigned.ipa
-          shasum -a 256 Erosion-1.0-patched-unsigned.ipa
+          zip -qry Erosion-1.0-optimized-unsigned.ipa Payload
+          ls -l Erosion-1.0-optimized-unsigned.ipa
+          shasum -a 256 Erosion-1.0-optimized-unsigned.ipa
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create build-erosion-1223 Erosion-1.0-patched-unsigned.ipa --title build-erosion-1223 --notes "Erosion 1.0 patched unsigned IPA, iOS 26.0+" || gh release upload build-erosion-1223 Erosion-1.0-patched-unsigned.ipa --clobber
+          gh release create build-erosion-opt1-1223 Erosion-1.0-optimized-unsigned.ipa --title build-erosion-opt1-1223 --notes "Erosion 1.0 optimized unsigned IPA build 2, iOS 26.0+" || gh release upload build-erosion-opt1-1223 Erosion-1.0-optimized-unsigned.ipa --clobber
